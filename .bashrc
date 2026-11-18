@@ -8,6 +8,11 @@ esac
 # launch sway on tty1 before loading anything else (no fork, unlike $(tty))
 [[ /proc/self/fd/0 -ef /dev/tty1 ]] && exec sway
 
+# print
+if [[ $- == *i* ]]; then
+    echo " Any secret you pass as a command argument ends up in the audit log"
+fi
+
 ######################################################
 
 export DOTFILES="$HOME/.dotfiles"
