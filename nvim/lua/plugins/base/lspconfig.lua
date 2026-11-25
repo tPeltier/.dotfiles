@@ -5,7 +5,8 @@ return {
 		-- Automatically install LSPs and related tools to stdpath for Neovim
 		-- NOTE: Must be loaded before dependants. This is the ONLY mason setup call: calling
 		-- setup() twice leaves the first call's PATH change in place.
-		-- PATH = "append": inside a `nix develop` shell, the shell's tools win over Mason's copies.
+		-- PATH = "append": a project's own tools (nix dev shell, venv, system package)
+		-- win over Mason's copies.
 		{ "williamboman/mason.nvim", opts = { PATH = "append" } },
 		"williamboman/mason-lspconfig.nvim",
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
@@ -149,108 +150,75 @@ return {
 		local capabilities = vim.lsp.protocol.make_client_capabilities()
 		capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
 
-		-- Enable the following language servers
-		--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
-		--
-		--  Add any additional override configuration in the following tables. Available keys are:
-		--  - cmd (table): Override the default command used to start the server
-		--  - filetypes (table): Override the default list of associated filetypes for the server
-		--  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
-		--  - settings (table): Override the default settings passed when initializing the server.
-		--        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
-		local servers = {
-			-- clangd: comes from the nix dev shell instead (see nix_shell_servers below);
-			-- Mason's generic build can't find the C/C++ standard headers on NixOS.
-			gopls = {},
-			pyrefly = {},
-			marksman = {},
-			yamlls = {},
-			tinymist = {},
-			texlab = {},
-			nil_ls = {},
-			-- rust_analyzer = {},
-			-- asm_lsp = {},
-			-- phpactor = {},
-			-- sqls = {},
-			--
-			-- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-			--
-			-- Some languages (like typescript) have entire language plugins that can be useful:
-			--    https://github.com/pmizio/typescript-tools.nvim
-			--
-			-- But for many setups, the LSP (`tsserver`) will work just fine
-			-- tsserver = {},
-			--
+		-- ── Language servers ─────────────────────────────────────────────────────
+		-- Two tiers, so the same dotfiles work on a fully set-up machine and a bare VM:
+		--   core      Mason installs these on every machine. Only prebuilt downloads here
+		--             (check `:Mason`): anything Mason must build with cargo/go/npm/pip
+		--             fails noisily on a machine without that toolchain.
+		--   optional  Started only if the program is already on PATH: a `nix develop`
+		--             shell, a system package, home-manager, or a one-off `:MasonInstall`
+		--             (Mason's bin dir is on PATH). Nothing is auto-installed for these.
+		-- Server names: `:help lspconfig-all`.
 
+		local is_nixos = vim.uv.fs_stat("/etc/NIXOS") ~= nil
+
+		local core = { "lua_ls", "marksman" }
+		local core_tools = { "stylua" } -- formatters/linters used by conform / nvim-lint
+
+		-- server name -> program it needs on PATH
+		local optional = {
+			nil_ls = "nil",
+			clangd = "clangd",
+			gopls = "gopls",
+			pyrefly = "pyrefly",
+			rust_analyzer = "rust-analyzer",
+			ocamllsp = "ocamllsp",
+			hls = "haskell-language-server-wrapper",
+			jdtls = "jdtls",
+			yamlls = "yaml-language-server",
+			tinymist = "tinymist",
+			texlab = "texlab",
+		}
+
+		-- On NixOS, Mason's generic builds of these can't see the Nix toolchain (clangd
+		-- can't find the C/C++ standard headers), so only a non-Mason copy counts.
+		local nixos_skip_mason = { clangd = true }
+
+		-- Per-server settings, merged over nvim-lspconfig's defaults.
+		-- Keys: cmd, filetypes, capabilities, settings, ... (`:help vim.lsp.Config`)
+		local overrides = {
 			lua_ls = {
-				-- cmd = {...},
-				-- filetypes = { ...},
-				-- capabilities = {},
 				settings = {
 					Lua = {
-						completion = {
-							callSnippet = "Replace",
-						},
-						-- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
-						-- diagnostics = { disable = { 'missing-fields' } },
+						completion = { callSnippet = "Replace" },
+						-- diagnostics = { disable = { "missing-fields" } },
 					},
 				},
 			},
 		}
 
-		-- Ensure the servers and tools above are installed
-		--  To check the current status of installed tools and/or manually install
-		--  other tools, you can run
-		--    :Mason
-		--
-		--  You can press `g?` for help in this menu.
-		--  (mason itself is set up in the dependency spec at the top of this file.)
-
-		-- You can add other tools here that you want Mason to install
-		-- for you, so that they are available from within Neovim.
-		local ensure_installed = vim.tbl_keys(servers or {})
-		vim.list_extend(ensure_installed, {
-			"stylua", -- Used to format Lua code
-			"nixfmt",
-			"statix",
-		})
-		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
-
-		-- nvim-cmp capabilities for every server (Mason or nix shell).
+		-- ── Wiring (no need to touch below when adding servers) ──────────────────
+		-- (mason itself is set up in the dependency spec at the top of this file.)
 		vim.lsp.config("*", { capabilities = capabilities })
-
-		-- Apply the per-server overrides from `servers` above. (mason-lspconfig v2 dropped
-		-- `handlers`; configs are now registered with vim.lsp.config and merged over
-		-- nvim-lspconfig's defaults.)
-		for server_name, server in pairs(servers) do
-			if next(server) ~= nil then
-				vim.lsp.config(server_name, server)
-			end
+		for name, cfg in pairs(overrides) do
+			vim.lsp.config(name, cfg)
 		end
 
-		-- Servers provided by a project's nix dev shell, never by Mason.
-		-- Only started when nvim was launched inside the shell.
-		local nix_shell_servers = {
-			clangd = "clangd",
-			rust_analyzer = "rust-analyzer",
-			ocamllsp = "ocamllsp",
-			hls = "haskell-language-server-wrapper",
-			jdtls = "jdtls",
-		}
-
-		-- v2 calls vim.lsp.enable() for every Mason-installed server automatically;
-		-- keep it away from the nix-shell ones even if Mason has a copy installed.
-		require("mason-lspconfig").setup({
-			automatic_enable = { exclude = vim.tbl_keys(nix_shell_servers) },
-		})
+		local install = vim.list_extend(vim.list_extend({}, core), core_tools)
+		local enable = vim.list_extend({}, core)
 
 		local mason_bin = vim.fn.stdpath("data") .. "/mason/bin/"
-		for name, exe in pairs(nix_shell_servers) do
+		for name, exe in pairs(optional) do
 			local path = vim.fn.exepath(exe)
-			-- Mason's bin dir is still on PATH (appended), so ignore its copies.
-			if path ~= "" and not vim.startswith(path, mason_bin) then
-				vim.lsp.enable(name)
+			local skip = is_nixos and nixos_skip_mason[name] and vim.startswith(path, mason_bin)
+			if path ~= "" and not skip then
+				table.insert(enable, name)
 			end
 		end
+
+		require("mason-tool-installer").setup({ ensure_installed = install })
+		-- We decide what runs (above), not "whatever Mason has installed".
+		require("mason-lspconfig").setup({ automatic_enable = false })
+		vim.lsp.enable(enable)
 	end,
 }

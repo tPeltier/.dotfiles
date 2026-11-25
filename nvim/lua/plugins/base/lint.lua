@@ -48,7 +48,19 @@ return {
 			vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
 				group = lint_augroup,
 				callback = function()
-					require("lint").try_lint()
+					-- Only run linters that are actually installed, so a machine without
+					-- e.g. statix stays quiet instead of erroring on every BufEnter.
+					local names = vim.tbl_filter(function(name)
+						local linter = lint.linters[name]
+						if type(linter) == "function" then
+							linter = linter()
+						end
+						local cmd = type(linter.cmd) == "function" and linter.cmd() or linter.cmd
+						return vim.fn.executable(cmd) == 1
+					end, lint.linters_by_ft[vim.bo.filetype] or {})
+					if #names > 0 then
+						lint.try_lint(names)
+					end
 				end,
 			})
 		end,
