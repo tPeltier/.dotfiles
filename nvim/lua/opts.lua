@@ -77,3 +77,8 @@ vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2
 vim.opt.softtabstop = 2
 vim.opt.expandtab = true
+
+-- -- incline diagnostic feedback
+-- vim.diagnostic.config({ virtual_text = true })
+-- enable diagnostic under error
+vim.diagnostic.config({ virtual_lines = { current_line = true } })
