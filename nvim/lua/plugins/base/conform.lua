@@ -27,8 +27,7 @@ return {
 			-- TODO: ADD FORMATTERS
 			lua = { "stylua" },
 			nix = { "nixfmt" },
-			-- Conform can also run multiple formatters sequentially
-			-- python = { "isort", "black" },
+			python = { "ruff_organize_imports", "ruff_format" },
 			--
 			-- You can use a sub-list to tell conform to run *until* a formatter
 			-- is found.
