@@ -129,6 +129,7 @@ alias ollamastart='docker start ollama'
 alias ollamastop='docker stop ollama'
 
 # py venv
+alias py='python3'
 alias venvfreeze='pip freeze > requirements.txt'
 alias venvinit='python -m venv .venv'
 alias venvinstall='pip install -r requirements.txt'
