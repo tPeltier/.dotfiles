@@ -21,4 +21,38 @@ return {
 		},
 		exclude = {}, -- exclude these filetypes
 	},
+	config = function(_, opts)
+		require("twilight").setup(opts)
+
+		-- On nvim 0.12+, vim.treesitter.get_parser() returns nil instead of erroring
+		-- when a buffer has no parser, so twilight's `pcall(get_parser)` check passes
+		-- and it then indexes nil (and takes ZenMode, plus the tmux status bar, down
+		-- with it). Use treesitter only when a parser really exists, and if anything
+		-- still blows up, retry with plain indent-based context.
+		local config = require("twilight.config")
+		local view = require("twilight.view")
+		local get_context = view.get_context
+
+		local function without_ts(buf, line)
+			local prev = config.options.treesitter
+			config.options.treesitter = false
+			local ok, from, to = pcall(get_context, buf, line)
+			config.options.treesitter = prev
+			if ok then
+				return from, to
+			end
+			return line + 1, line + 2 -- last resort: just the current line
+		end
+
+		view.get_context = function(buf, line)
+			if not vim.treesitter.get_parser(buf, nil, { error = false }) then
+				return without_ts(buf, line)
+			end
+			local ok, from, to = pcall(get_context, buf, line)
+			if ok then
+				return from, to
+			end
+			return without_ts(buf, line)
+		end
+	end,
 }
