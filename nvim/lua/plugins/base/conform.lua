@@ -28,10 +28,20 @@ return {
 			lua = { "stylua" },
 			nix = { "nixfmt" },
 			python = { "ruff_organize_imports", "ruff_format" },
+			-- tex-fmt instead of texlab's latexindent: latexindent (perl) often blows
+			-- the 500ms format_on_save timeout and silently does nothing.
+			tex = { "tex-fmt" },
+			bib = { "tex-fmt" },
 			--
 			-- You can use a sub-list to tell conform to run *until* a formatter
 			-- is found.
 			-- javascript = { { "prettierd", "prettier" } },
+		},
+		formatters = {
+			-- Indents with 2 spaces (default). Per-repo overrides: tex-fmt.toml.
+			--   --nowrap         don't reflow prose (keeps git diffs sane)
+			--   --format-tables  align `&` columns in tabular-like envs (not align/math)
+			["tex-fmt"] = { prepend_args = { "--nowrap", "--format-tables" } },
 		},
 	},
 }

@@ -163,7 +163,7 @@ return {
 		local is_nixos = vim.uv.fs_stat("/etc/NIXOS") ~= nil
 
 		local core = { "lua_ls", "marksman" }
-		local core_tools = { "stylua" } -- formatters/linters used by conform / nvim-lint
+		local core_tools = { "stylua", "tex-fmt" } -- formatters/linters used by conform / nvim-lint
 
 		-- server name -> program it needs on PATH
 		local optional = {
