@@ -10,30 +10,37 @@ unfocused_hollow = true
 [window]
 opacity = 1.0
 
+# Monokai Pro (Spectrum filter)
 [colors.primary]
-foreground = "#e2e2e3"
-background = "#181819"
+foreground = "#f7f1ff"
+background = "#181818" # darker than Spectrum's stock #222222
 
 [colors.cursor]
-text = "#181819"
-cursor = "#fc5d7c"
+text = "#181818"
+cursor = "#fc618d"
 
+[colors.selection]
+text = "CellForeground"
+background = "#525053"
+
+# Monokai Pro has no true blue: like its official terminal themes, ANSI blue is
+# the orange accent and ANSI cyan is the blue one
 [colors.normal]
-black   = "#000000"
-red     = "#fc5d7c"
-green   = "#9ed072"
-yellow  = "#e7c664"
-blue    = "#76cce0"
-magenta = "#b39df3"
-cyan    = "#14ffff"
-white   = "#ffffff"
+black   = "#191919"
+red     = "#fc618d"
+green   = "#7bd88f"
+yellow  = "#fce566"
+blue    = "#fd9353"
+magenta = "#948ae3"
+cyan    = "#5ad4e6"
+white   = "#bab6c0"
 
 [colors.bright]
-black   = "#000000"
-red     = "#fc5d7c"
-green   = "#9ed072"
-yellow  = "#e7c664"
-blue    = "#76cce0"
-magenta = "#b39df3"
-cyan    = "#14ffff"
-white   = "#ffffff"
+black   = "#69676c"
+red     = "#fc618d"
+green   = "#7bd88f"
+yellow  = "#fce566"
+blue    = "#fd9353"
+magenta = "#948ae3"
+cyan    = "#5ad4e6"
+white   = "#f7f1ff"

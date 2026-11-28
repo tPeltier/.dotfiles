@@ -35,7 +35,7 @@ require("lazy").setup({
 	require("plugins.base.mdkite"),
 	require("plugins.base.mini"),
 	require("plugins.base.presenting"),
-	require("plugins.base.sonokai"),
+	require("plugins.base.monokai-pro"),
 	require("plugins.base.telescope"),
 	require("plugins.base.todo-comments"),
 	require("plugins.base.treesitter"),
