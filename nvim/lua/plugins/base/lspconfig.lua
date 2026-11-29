@@ -195,6 +195,15 @@ return {
 					},
 				},
 			},
+			texlab = {
+				settings = {
+					texlab = {
+						experimental = {
+							labelReferenceCommands = { "nameref", "Nameref" },
+						},
+					},
+				},
+			},
 		}
 
 		-- ── Wiring (no need to touch below when adding servers) ──────────────────
