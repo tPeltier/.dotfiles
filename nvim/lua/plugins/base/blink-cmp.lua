@@ -38,7 +38,17 @@ return {
 		-- See `:help cmp`
 		local cmp = require("cmp")
 		local luasnip = require("luasnip")
-		luasnip.config.setup({})
+		luasnip.config.setup({
+			-- By default a snippet stays "active" forever after expansion, and the
+			-- InsertLeave update restores the cursor to stale node positions (Esc
+			-- would jump lines in tex after accepting texlab \begin/\item snippets).
+			-- leave the snippet once the cursor moves outside it
+			region_check_events = "CursorMoved,CursorHold,InsertEnter",
+			-- drop it from the jumplist once its text is deleted
+			delete_check_events = "TextChanged,InsertLeave",
+			-- refresh on text change, not on every Esc
+			update_events = "TextChanged,TextChangedI",
+		})
 
 		cmp.setup({
 			snippet = {
