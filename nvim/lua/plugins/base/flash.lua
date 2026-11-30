@@ -8,9 +8,13 @@ return {
 	opts = {},
 	keys = {
 		{
-			"s",
+			"<CR>",
 			mode = { "n", "x", "o" },
 			function()
+				-- keep plain <CR> where it means "open/execute this line"
+				if vim.bo.buftype == "quickfix" or vim.fn.getcmdwintype() ~= "" then
+					return vim.api.nvim_feedkeys(vim.keycode("<CR>"), "n", false)
+				end
 				require("flash").jump()
 			end,
 			desc = "Flash",
