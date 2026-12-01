@@ -88,11 +88,7 @@ link_file "$DOTFILES/foot" "$XDG_CONFIG_HOME/foot"
 info "Setting up alacritty..."
 link_file "$DOTFILES/alacritty" "$XDG_CONFIG_HOME/alacritty"
 
-# btop
-info "Setting up btop..."
-link_file "$DOTFILES/btop" "$XDG_CONFIG_HOME/btop"
-
-# btop
+# yazi
 info "Setting up yazi..."
 link_file "$DOTFILES/yazi" "$XDG_CONFIG_HOME/yazi"
 
