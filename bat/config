@@ -1,0 +1,2 @@
+# make mouseable
+--pager="less -RF --mouse --wheel-lines=3"

@@ -108,6 +108,10 @@ link_file "$DOTFILES/.bashrc" "$HOME/.bashrc"
 info "Setting up .bash_aliases..."
 link_file "$DOTFILES/.bash_aliases" "$HOME/.bash_aliases"
 
+# bat
+info "Setting up bat"
+link_file "$DOTFILES/bat" "$XDG_CONFIG_HOME/bat"
+
 ###############################################################################
 # Done
 ###############################################################################
