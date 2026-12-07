@@ -1,0 +1,13 @@
+-- lazydev: configures lua_ls for editing the Neovim config (runtime + plugin
+-- annotations, vim.* completion). Successor to the archived folke/neodev.nvim.
+-- https://github.com/folke/lazydev.nvim
+return {
+	"folke/lazydev.nvim",
+	ft = "lua",
+	opts = {
+		library = {
+			-- load luvit types when the `vim.uv` word is found
+			{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+		},
+	},
+}

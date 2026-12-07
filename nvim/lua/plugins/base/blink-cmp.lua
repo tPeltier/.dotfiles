@@ -1,10 +1,20 @@
+-- blink.cmp: autocompletion (replaced nvim-cmp + cmp-nvim-lsp/cmp-path/cmp_luasnip)
+-- https://cmp.saghen.dev
+--
+-- The fuzzy matcher is a prebuilt Rust library downloaded for the release tag
+-- (`version` below), so no cargo is needed. If the download fails (offline VM,
+-- odd platform) `prefer_rust` falls back to the pure-Lua matcher silently.
+-- `:checkhealth blink.cmp` shows which one is in use.
 return {
-	"hrsh7th/nvim-cmp", -- Autocompletion
+	"saghen/blink.cmp",
+	version = "1.*",
 	event = "InsertEnter",
 	dependencies = {
-		-- Snippet Engine & its associated nvim-cmp source
+		-- Snippet engine. Kept over blink's built-in vim.snippet engine for the
+		-- region/delete-check fix below (tex snippets jumping lines on <Esc>).
 		{
 			"L3MON4D3/LuaSnip",
+			version = "v2.*",
 			build = (function()
 				-- Build Step is needed for regex support in snippets.
 				-- This step is not supported in many windows environments.
@@ -18,103 +28,71 @@ return {
 				-- `friendly-snippets` contains a variety of premade snippets.
 				--    See the README about individual language/framework/plugin snippets:
 				--    https://github.com/rafamadriz/friendly-snippets
-				{
-					"rafamadriz/friendly-snippets",
-					config = function()
-						require("luasnip.loaders.from_vscode").lazy_load()
-					end,
+				"rafamadriz/friendly-snippets",
+			},
+			config = function()
+				require("luasnip").config.setup({
+					-- By default a snippet stays "active" forever after expansion, and the
+					-- InsertLeave update restores the cursor to stale node positions (Esc
+					-- would jump lines in tex after accepting texlab \begin/\item snippets).
+					-- leave the snippet once the cursor moves outside it
+					region_check_events = "CursorMoved,CursorHold,InsertEnter",
+					-- drop it from the jumplist once its text is deleted
+					delete_check_events = "TextChanged,InsertLeave",
+					-- refresh on text change, not on every Esc
+					update_events = "TextChanged,TextChangedI",
+				})
+				require("luasnip.loaders.from_vscode").lazy_load()
+			end,
+		},
+	},
+
+	---@module 'blink.cmp'
+	---@type blink.cmp.Config
+	opts = {
+		-- 'default' preset == the old nvim-cmp maps: <C-y> accept, <C-n>/<C-p> select,
+		-- <C-space> open menu / toggle docs, <C-b>/<C-f> scroll docs, <C-e> cancel.
+		-- See `:help ins-completion` for why <C-y>.
+		keymap = {
+			preset = "default",
+			-- snippet jumps stay on <C-l>/<C-h> (like before), not the preset's <Tab>
+			["<Tab>"] = false,
+			["<S-Tab>"] = false,
+			["<C-l>"] = { "snippet_forward", "fallback" },
+			["<C-h>"] = { "snippet_backward", "fallback" },
+		},
+
+		snippets = { preset = "luasnip" },
+
+		completion = {
+			-- match the old completeopt=menu,menuone,noinsert: first item is
+			-- highlighted, but nothing is typed into the buffer until <C-y>
+			list = { selection = { preselect = true, auto_insert = false } },
+			-- nvim-cmp showed the docs popup automatically; blink defaults to manual
+			documentation = { auto_show = true, auto_show_delay_ms = 200 },
+		},
+		sources = {
+			-- `buffer` only kicks in when the LSP returns nothing (blink's default
+			-- fallback), handy for words in markdown/tex prose
+			default = { "lsp", "path", "snippets", "buffer" },
+			per_filetype = {
+				lua = { inherit_defaults = true, "lazydev" },
+			},
+			providers = {
+				lazydev = {
+					name = "LazyDev",
+					module = "lazydev.integrations.blink",
+					-- rank above lua_ls so lazydev's library completions come first
+					score_offset = 100,
 				},
 			},
 		},
-		"saadparwaiz1/cmp_luasnip",
 
-		-- Adds other completion capabilities.
-		--  nvim-cmp does not ship with all sources by default. They are split
-		--  into multiple repos for maintenance purposes.
-		"hrsh7th/cmp-nvim-lsp",
-		"hrsh7th/cmp-path",
+		-- `:` cmdline completion is new with blink and on by default; off to keep the
+		-- old behaviour (flip to true to try it)
+		cmdline = { enabled = false },
+
+		fuzzy = { implementation = "prefer_rust" },
 	},
-	config = function()
-		-- See `:help cmp`
-		local cmp = require("cmp")
-		local luasnip = require("luasnip")
-		luasnip.config.setup({
-			-- By default a snippet stays "active" forever after expansion, and the
-			-- InsertLeave update restores the cursor to stale node positions (Esc
-			-- would jump lines in tex after accepting texlab \begin/\item snippets).
-			-- leave the snippet once the cursor moves outside it
-			region_check_events = "CursorMoved,CursorHold,InsertEnter",
-			-- drop it from the jumplist once its text is deleted
-			delete_check_events = "TextChanged,InsertLeave",
-			-- refresh on text change, not on every Esc
-			update_events = "TextChanged,TextChangedI",
-		})
-
-		cmp.setup({
-			snippet = {
-				expand = function(args)
-					luasnip.lsp_expand(args.body)
-				end,
-			},
-			completion = { completeopt = "menu,menuone,noinsert" },
-
-			-- For an understanding of why these mappings were
-			-- chosen, you will need to read `:help ins-completion`
-			--
-			-- No, but seriously. Please read `:help ins-completion`, it is really good!
-			mapping = cmp.mapping.preset.insert({
-				-- Select the [n]ext item
-				["<C-n>"] = cmp.mapping.select_next_item(),
-				-- Select the [p]revious item
-				["<C-p>"] = cmp.mapping.select_prev_item(),
-
-				-- Scroll the documentation window [b]ack / [f]orward
-				["<C-b>"] = cmp.mapping.scroll_docs(-4),
-				["<C-f>"] = cmp.mapping.scroll_docs(4),
-
-				-- Accept ([y]es) the completion.
-				--  This will auto-import if your LSP supports it.
-				--  This will expand snippets if the LSP sent a snippet.
-				["<C-y>"] = cmp.mapping.confirm({ select = true }),
-
-				-- If you prefer more traditional completion keymaps,
-				-- you can uncomment the following lines
-				--['<CR>'] = cmp.mapping.confirm { select = true },
-				--['<Tab>'] = cmp.mapping.select_next_item(),
-				--['<S-Tab>'] = cmp.mapping.select_prev_item(),
-
-				-- Manually trigger a completion from nvim-cmp.
-				--  Generally you don't need this, because nvim-cmp will display
-				--  completions whenever it has completion options available.
-				["<C-Space>"] = cmp.mapping.complete({}),
-
-				-- Think of <c-l> as moving to the right of your snippet expansion.
-				--  So if you have a snippet that's like:
-				--  function $name($args)
-				--    $body
-				--  end
-				--
-				-- <c-l> will move you to the right of each of the expansion locations.
-				-- <c-h> is similar, except moving you backwards.
-				["<C-l>"] = cmp.mapping(function()
-					if luasnip.expand_or_locally_jumpable() then
-						luasnip.expand_or_jump()
-					end
-				end, { "i", "s" }),
-				["<C-h>"] = cmp.mapping(function()
-					if luasnip.locally_jumpable(-1) then
-						luasnip.jump(-1)
-					end
-				end, { "i", "s" }),
-
-				-- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
-				--    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
-			}),
-			sources = {
-				{ name = "nvim_lsp" },
-				{ name = "luasnip" },
-				{ name = "path" },
-			},
-		})
-	end,
+	opts_extend = { "sources.default" },
 }

@@ -9,7 +9,6 @@
 -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
 require("lazy").setup({
 	"christoomey/vim-tmux-navigator", -- tmux-vim integration
-	"jez/vim-superman",
 	-- 'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
 
 	-- NOTE: Plugins can also be added by using a table,
@@ -27,16 +26,17 @@ require("lazy").setup({
 	require("plugins.base.conform"),
 	require("plugins.base.diffview"),
 	require("plugins.base.flash"),
+	require("plugins.base.fzf-lua"),
 	require("plugins.base.gitsigns"),
 	require("plugins.base.harpoon"),
 	require("plugins.base.indent_line"),
+	require("plugins.base.lazydev"),
 	require("plugins.base.lint"),
 	require("plugins.base.lspconfig"),
 	require("plugins.base.mdkite"),
 	require("plugins.base.mini"),
 	require("plugins.base.presenting"),
 	require("plugins.base.monokai-pro"),
-	require("plugins.base.telescope"),
 	require("plugins.base.todo-comments"),
 	require("plugins.base.treesitter"),
 	require("plugins.base.twilight"),

@@ -60,7 +60,7 @@ vim.opt.inccommand = "split"
 vim.opt.cursorline = true
 
 -- Minimal number of screen lines to keep above and below the cursor.
-vim.opt.scrolloff = 18 -- Playing with; had 10. 18 gives 'line is always centered'
+vim.opt.scrolloff = 10 -- Playing with; had 10. 18 gives 'line is always centered'
 
 -- Enable spellcheck
 vim.opt.spell = true
@@ -81,4 +81,12 @@ vim.opt.expandtab = true
 -- -- incline diagnostic feedback
 -- vim.diagnostic.config({ virtual_text = true })
 -- enable diagnostic under error
-vim.diagnostic.config({ virtual_lines = { current_line = true } })
+vim.diagnostic.config({
+	virtual_lines = { current_line = true },
+	-- open the diagnostic float after [d / ]d (replaces the deprecated `float = true`)
+	jump = {
+		on_jump = function(_, bufnr)
+			vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+		end,
+	},
+})

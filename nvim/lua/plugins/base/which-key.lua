@@ -8,8 +8,8 @@ return {
 		require("which-key").add({
 			{ "<leader>c", group = "[C]ode" },
 			{ "<leader>c_", hidden = true },
-			{ "<leader>d", group = "[D]ocument" },
-			{ "<leader>d_", hidden = true },
+			-- nvim's default LSP keys (grr/gri/grt/grn/gra/grx, see lspconfig.lua)
+			{ "gr", group = "LSP" },
 			{ "<leader>h", group = "Git [H]unk" },
 			{ "<leader>h_", hidden = true },
 			{ "<leader>r", group = "[R]ename" },

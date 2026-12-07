@@ -19,8 +19,8 @@ return {
 			tag_attribute = { italic = true },
 		},
 		-- completion menu: the theme's dimmed2-on-dimmed5 is too low-contrast.
-		-- Done at the scheme level because plugin groups (CmpItem*) are applied
-		-- lazily when cmp loads, after `override`, and would clobber it there.
+		-- Done at the scheme level because plugin groups (BlinkCmp*) are applied
+		-- lazily when blink loads, after `override`, and would clobber it there.
 		override_scheme = function(scheme)
 			return {
 				editorSuggestWidget = {
@@ -38,8 +38,7 @@ return {
 				NonText = { fg = p.dimmed4 },
 
 				-- selected completion row: theme gives dimmed3 bg with the inherited
-				-- dimmed2 fg, which is nearly unreadable (core group, so safe here;
-				-- selectedBackground itself is left alone since telescope blends it)
+				-- dimmed2 fg, which is nearly unreadable (core group, so safe here)
 				PmenuSel = { bg = p.dimmed4, fg = p.white, bold = true },
 			}
 		end,
