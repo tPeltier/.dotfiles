@@ -30,6 +30,10 @@ vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagn
 -- or just use <C-\><C-n> to exit terminal mode
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+-- git difftool keymaps
+vim.keymap.set("n", "ZA", "<cmd>qa<CR>") -- close a diff view (both buffers) and proceed to the next
+vim.keymap.set("n", "ZX", "<cmd>cq<CR>") -- bail out of the whole difftool run (if git is configured to trust exit codes)
+
 -- TIP: Disable arrow keys in normal mode
 -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
 -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
